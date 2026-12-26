@@ -1,6 +1,6 @@
 # OCR / Redaction Microservice
 
-Takes a scanned document image, extracts the text, guesses the document type (FIR, chargesheet, etc.), finds PII (Aadhaar/phone/PAN/email), and returns a redacted copy of the image.
+Takes a scanned document image, extracts the text, guesses the document type (FIR, chargesheet, etc.), finds PII (Aadhaar, phone, PAN and email, plus labelled names and addresses in Hindi or English), and returns a redacted copy of the image.
 
 Part of SIH26190 — Secure Digital Document Management System.
 
@@ -52,7 +52,7 @@ Go to `http://localhost:8001/docs` — upload `test_fir.png` on the `/process-do
 | `preprocess.py` | Cleans up the image before OCR (grayscale, denoise, straighten) |
 | `ocr.py` | Runs Tesseract, gets text + word positions |
 | `classify.py` | Guesses document type from keywords |
-| `redact.py` | Finds PII via regex, blacks it out on the image |
+| `redact.py` | Finds PII via regex (and spaCy, if installed), blacks it out on the image |
 | `main.py` | FastAPI app — the actual API endpoint |
 
 ## API
@@ -85,5 +85,5 @@ previewImg.src = `data:image/png;base64,${data.redacted_image_base64}`;
 ## Known limitations
 
 - OCR accuracy isn't perfect, especially on messy/angled scans — that's why `ocr_confidence` is returned, treat low scores as "needs manual review"
-- PII detection is regex-only right now (Aadhaar, phone, PAN, email) — doesn't catch names yet
+- Names and addresses are found only where the document labels them (for example "Accused name:"). Installing spaCy with `en_core_web_sm` adds English name detection; it is optional and not in `requirements.txt`
 - Runs as a plain image upload for now — PDF support isn't in yet
